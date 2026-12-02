@@ -81,40 +81,43 @@ export default function App() {
         let nextDust = (last.gp2y_dust_density || 25) + (Math.random() * 6 - 3);
         if (nextDust < 15) nextDust = 15;
 
-        // Evaluasi logika keselamatan 4 Level berdasarkan ambang batas dinamis
+        // Evaluasi logika keselamatan 3 Level berdasarkan ambang batas dinamis
         let level = 1;
-        let statusText = 'STATUS: AMAN (NORMAL)';
+        let statusText = 'STATUS: AMAN';
         let autoFan = 'OFF';
         let autoBuzzer = 'OFF';
+        let autoLed = 'ON';
 
         const isGasHigh = nextGas >= thresholds.gas;
         const isDustHigh = nextDust >= thresholds.dust;
 
-        if (!isGasHigh && !isDustHigh) {
-          level = 1;
-          statusText = 'STATUS: AMAN (NORMAL)';
-          autoFan = 'OFF';
-          autoBuzzer = 'OFF';
-        } else if (!isGasHigh && isDustHigh) {
-          level = 2;
-          statusText = 'STATUS: WASPADA ASAP';
-          autoFan = 'ON';
-          autoBuzzer = 'OFF';
-        } else if (isGasHigh && !isDustHigh) {
+        if (isGasHigh) {
+          // Level 3 (BAHAYA GAS) menjadi prioritas utama, baik partikulat normal maupun tinggi
           level = 3;
           statusText = 'STATUS: BAHAYA GAS';
-          autoFan = 'ON';
+          autoFan = 'OFF';
           autoBuzzer = 'ON';
+          autoLed = 'OFF';
+        } else if (isDustHigh) {
+          // Level 2 (WASPADA KUALITAS UDARA)
+          level = 2;
+          statusText = 'STATUS: WASPADA KUALITAS UDARA';
+          autoFan = 'ON';
+          autoBuzzer = 'OFF';
+          autoLed = 'ON';
         } else {
-          level = 4;
-          statusText = 'STATUS: DARURAT';
-          autoFan = 'ON';
-          autoBuzzer = 'ON';
+          // Level 1 (AMAN)
+          level = 1;
+          statusText = 'STATUS: AMAN';
+          autoFan = 'OFF';
+          autoBuzzer = 'OFF';
+          autoLed = 'ON';
         }
 
         // Terapkan override manual jika sedang aktif
         const finalFan = manualOverrides.overrideActive ? (manualOverrides.fan ? 'ON' : 'OFF') : autoFan;
         const finalBuzzer = manualOverrides.overrideActive ? (manualOverrides.buzzer ? 'ON' : 'OFF') : autoBuzzer;
+        const finalLed = autoLed;
 
         const newRecord = {
           id: Date.now(),
@@ -125,6 +128,7 @@ export default function App() {
           gp2y_dust_density: parseFloat(nextDust.toFixed(1)),
           fan_status: finalFan,
           buzzer_status: finalBuzzer,
+          led_status: finalLed,
           security_level: level,
           security_status: statusText,
           created_at: currentTime.toISOString(),
@@ -161,25 +165,22 @@ export default function App() {
     let mockDust = 25;
 
     if (scenarioLevel === 2) {
-      mockDust = thresholds.dust + 35; // Melebihi ambang asap
+      mockDust = thresholds.dust + 35; // Melebihi ambang partikulat
     } else if (scenarioLevel === 3) {
       mockGas = thresholds.gas + 120; // Melebihi ambang gas
-    } else if (scenarioLevel === 4) {
-      mockGas = thresholds.gas + 350; // Keduanya tembus batas
-      mockDust = thresholds.dust + 60;
     }
 
     setHistoryData((prev) => {
       const currentTime = new Date();
       const timeStr = currentTime.toTimeString().split(' ')[0];
-      const fan = scenarioLevel >= 2 ? 'ON' : 'OFF';
-      const buzzer = scenarioLevel >= 3 ? 'ON' : 'OFF';
+      const fan = scenarioLevel === 2 ? 'ON' : 'OFF';
+      const buzzer = scenarioLevel === 3 ? 'ON' : 'OFF';
+      const led = scenarioLevel === 3 ? 'OFF' : 'ON';
 
       const statusMap = {
-        1: 'STATUS: AMAN (NORMAL)',
-        2: 'STATUS: WASPADA ASAP',
+        1: 'STATUS: AMAN',
+        2: 'STATUS: WASPADA KUALITAS UDARA',
         3: 'STATUS: BAHAYA GAS',
-        4: 'STATUS: DARURAT',
       };
 
       const customRecord = {
@@ -191,6 +192,7 @@ export default function App() {
         gp2y_dust_density: mockDust,
         fan_status: fan,
         buzzer_status: buzzer,
+        led_status: led,
         security_level: scenarioLevel,
         security_status: statusMap[scenarioLevel],
         created_at: currentTime.toISOString(),

@@ -202,7 +202,7 @@ export default function ManualControlsView({ manualOverrides, setManualOverrides
               </div>
               <div className="flex justify-between py-1 border-b border-slate-50">
                 <span className="text-slate-400">Kondisi Trigger Otomatis:</span>
-                <span className="font-medium text-slate-700">Level 3 atau Level 4 (Konsentrasi Gas Tinggi)</span>
+                <span className="font-medium text-slate-700">Level 3 (Bahaya Gas)</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-50">
                 <span className="text-slate-400">Target Tindakan:</span>

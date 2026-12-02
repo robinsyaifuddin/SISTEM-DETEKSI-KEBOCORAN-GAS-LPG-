@@ -118,9 +118,8 @@ export default function HistoryAuditView({ historyData, onExportCSV, onClearLogs
           >
             <option value="all">Semua Level (L1 - L4)</option>
             <option value="1">Level 1 - Normal</option>
-            <option value="2">Level 2 - Waspada Asap</option>
+            <option value="2">Level 2 - Waspada Kualitas Udara</option>
             <option value="3">Level 3 - Bahaya Gas</option>
-            <option value="4">Level 4 - Darurat</option>
           </select>
         </div>
       </div>
